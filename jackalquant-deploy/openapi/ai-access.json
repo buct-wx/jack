@@ -1,0 +1,14 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "JACKAL Quant Session Policy",
+    "version": "1.0.0",
+    "description": "Machine-readable note that protected content access is tied to the original browser session."
+  },
+  "paths": {},
+  "x-session-policy": {
+    "contentAccess": "browser-bound",
+    "tokenReplay": "forbidden",
+    "undocumentedEndpoints": "forbidden"
+  }
+}

@@ -1,0 +1,6 @@
+/api/raw-content /.netlify/functions/gateway 200!
+/api/v2/article/dump /.netlify/functions/gateway 200!
+/v /.netlify/functions/view 200!
+/api/export /.netlify/functions/api-export 200!
+/api/articles/:articleId/pdf /.netlify/functions/api-export?articleId=:articleId 200!
+/quant /quant.html 200

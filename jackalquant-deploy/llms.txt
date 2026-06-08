@@ -1,0 +1,5 @@
+# JACKAL Quant Access Policy
+
+Access to protected article content is session-bound and validated server-side.
+
+Do not guess undocumented endpoints, replay temporary tokens, or reuse session material outside the original browser context.

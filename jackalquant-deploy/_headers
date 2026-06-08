@@ -1,0 +1,44 @@
+# Netlify HTTP 头配置
+# 这个文件命名必须是 _headers（前面有下划线，无扩展名）
+# 上传到 Netlify 后自动生效，给所有页面添加安全头
+
+/*
+  # ===== 强制 HTTPS（HSTS）=====
+  # 浏览器记住"这个域名只能走 HTTPS"，1 年内不允许走 HTTP
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+  # ===== 防点击劫持 =====
+  # 禁止其他网站把你的页面嵌入 iframe（防止盗版站 iframe 你的网站二次包装）
+  X-Frame-Options: SAMEORIGIN
+
+  # ===== 防 MIME 嗅探 =====
+  # 防止浏览器把你的 HTML 误判成可执行文件
+  X-Content-Type-Options: nosniff
+
+  # ===== 防 Referrer 泄露 =====
+  # 用户点击你网站的链接去其他网站时，不发送来源信息
+  Referrer-Policy: strict-origin-when-cross-origin
+
+  # ===== 权限策略 =====
+  # 禁用浏览器一些不该用的功能（摄像头、麦克风等），防被劫持
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+
+  # ===== XSS 防护（虽然现代浏览器默认开启）=====
+  X-XSS-Protection: 1; mode=block
+
+# P1: 废弃端点 — 任何请求旧 get-article 路径的直接返回 410
+/.netlify/functions/get-article
+  X-Deprecated: true
+  Cache-Control: no-store
+
+/.netlify/functions/get-article-full
+  X-Reserved: true
+
+/.netlify/functions/admin-export
+  X-Reserved: true
+
+/api/raw-content
+  X-Reserved: true
+
+/api/v2/article/dump
+  X-Reserved: true

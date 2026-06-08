@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JACKAL Quant Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --paper:#f6f1e8;
+      --surface:#fbf8f2;
+      --ink:#181411;
+      --muted:#655d52;
+      --line:#ddd4c5;
+      --line2:#ebe2d3;
+      --accent:#b13d24;
+      --accent-soft:#f0dfd8;
+      --green:#2f7952;
+      --green-soft:#e2efe7;
+      --amber:#9d7222;
+      --amber-soft:#efe4cb;
+      --shadow:0 18px 50px rgba(38,24,16,.08);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:
+        radial-gradient(circle at top left, rgba(177,61,36,.08), transparent 34%),
+        linear-gradient(180deg, #f8f3ea 0%, #f3ede3 100%);
+      color:var(--ink);
+      font-family:"IBM Plex Sans SC","PingFang SC",sans-serif;
+    }
+    a{color:inherit}
+    .shell{max-width:1180px;margin:0 auto;padding:32px 20px 72px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}
+    .brand{display:flex;gap:14px;align-items:center}
+    .brand-kicker{font:500 11px/1 "JetBrains Mono",monospace;letter-spacing:.24em;text-transform:uppercase;color:var(--accent)}
+    .brand-title{font-family:"Fraunces",serif;font-size:34px;line-height:1.05;margin:4px 0 0}
+    .brand-sub{color:var(--muted);font-size:14px}
+    .back-link,.hero-link{
+      text-decoration:none;border:1px solid var(--line);background:rgba(255,255,255,.65);
+      padding:10px 14px;border-radius:999px;font:500 12px/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase
+    }
+    .hero{
+      display:grid;grid-template-columns:1.3fr .9fr;gap:18px;align-items:stretch;margin-bottom:18px
+    }
+    .hero-main,.hero-side,.panel,.xray-card,.mini-card{
+      background:rgba(251,248,242,.9);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)
+    }
+    .hero-main{padding:28px}
+    .hero-main h1{font-family:"Fraunces",serif;font-size:52px;line-height:1.02;margin:10px 0 12px;max-width:11ch}
+    .hero-main p{color:var(--muted);font-size:16px;line-height:1.8;max-width:60ch;margin:0}
+    .meta-strip{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 12px;
+      border:1px solid var(--line);background:var(--surface);font-size:12px;color:var(--muted)
+    }
+    .pill strong{color:var(--ink)}
+    .pill-fresh{background:var(--green-soft);border-color:#cbe1d2}
+    .pill-aging{background:var(--amber-soft);border-color:#e2d4af}
+    .pill-stale,.pill-missing{background:var(--accent-soft);border-color:#e5c4bb}
+    .hero-side{padding:22px;display:grid;gap:14px}
+    .state-box h2,.panel h2,.xray-card h2{margin:0;font-family:"Fraunces",serif}
+    .state-box p{margin:8px 0 0;color:var(--muted);line-height:1.7;font-size:14px}
+    .state-box .stress{font:600 28px/1 "Fraunces",serif;color:var(--accent);margin-top:10px}
+    .layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);gap:18px}
+    .panel{padding:22px}
+    .search-row{display:flex;gap:10px}
+    .search-row input{
+      flex:1;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:15px 16px;font-size:18px
+    }
+    .search-row button{
+      border:0;border-radius:16px;padding:0 20px;background:var(--accent);color:#fff;
+      font:600 14px/1 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer
+    }
+    .helper{font-size:12px;color:var(--muted);margin:10px 0 0}
+    .xray-card{margin-top:18px;padding:24px}
+    .xray-header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}
+    .xray-name h2{font-size:34px;line-height:1;margin-bottom:6px}
+    .xray-name .sub{color:var(--muted);font-size:14px}
+    .ratio-box{text-align:right}
+    .ratio-box .num{font-family:"Fraunces",serif;font-size:38px;color:var(--accent)}
+    .ratio-box .label{font-size:13px;color:var(--muted)}
+    .summary{font-size:16px;line-height:1.85;margin:18px 0;color:var(--ink)}
+    .status-grid{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+    .section-title{font:600 12px/1 "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:24px 0 10px}
+    .stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .mini-card{padding:16px}
+    .mini-card .label{font-size:12px;color:var(--muted);margin-bottom:6px}
+    .mini-card .value{font-family:"Fraunces",serif;font-size:28px}
+    .score-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .score-row{padding:12px 14px;border:1px solid var(--line2);border-radius:16px;background:var(--surface)}
+    .score-row .k{font-size:13px;color:var(--muted)}
+    .score-row .v{font:600 24px/1 "Fraunces",serif;margin-top:8px}
+    .news-list,.source-list,.tracked-grid{display:grid;gap:10px}
+    .news-item,.source-row{padding:14px 16px;border:1px solid var(--line2);background:var(--surface);border-radius:16px}
+    .news-item a{text-decoration:none}
+    .news-meta,.source-row small{display:block;color:var(--muted);font-size:12px;margin-top:6px}
+    .tracked-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .tracked-card{
+      text-align:left;border:1px solid var(--line2);background:var(--surface);border-radius:18px;
+      padding:16px;cursor:pointer;transition:transform .16s ease,border-color .16s ease
+    }
+    .tracked-card:hover{transform:translateY(-2px);border-color:#c4b49e}
+    .tracked-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+    .tracked-ticker{font:600 22px/1 "Fraunces",serif}
+    .tracked-name{font-size:13px;color:var(--muted);margin-top:4px}
+    .tracked-summary{font-size:14px;line-height:1.7;color:var(--ink);margin:12px 0 10px}
+    .empty{
+      margin-top:18px;padding:28px;border:1px dashed var(--line);border-radius:18px;background:rgba(255,255,255,.42);
+      color:var(--muted);line-height:1.8
+    }
+    @media (max-width: 980px){
+      .hero,.layout{grid-template-columns:1fr}
+      .hero-main h1{font-size:42px}
+    }
+    @media (max-width: 700px){
+      .shell{padding:20px 14px 56px}
+      .search-row{flex-direction:column}
+      .tracked-grid,.score-grid,.stats-grid{grid-template-columns:1fr}
+      .xray-header{align-items:flex-start}
+      .ratio-box{text-align:left}
+      .brand-title{font-size:28px}
+      .hero-main h1{font-size:34px}
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <div>
+          <div class="brand-kicker">JACKAL Quant</div>
+          <div class="brand-title">Market Desk</div>
+          <div class="brand-sub">每日刷新，前端只读快照，不直连上游 API。</div>
+        </div>
+      </div>
+      <a class="back-link" href="/index.html">返回首页</a>
+    </div>
+
+    <section class="hero">
+      <div class="hero-main">
+        <a class="hero-link" href="#search">Ticker Snapshot</a>
+        <h1>搜索一只票，直接读今天的研究卡片。</h1>
+        <p>这里把价格、新闻热度、PRAAMS 速读、市场状态和 beta 敏感度收口成一张卡片。拉不到的数据会明确标缺失，不会编造，不会给买卖建议。</p>
+        <div id="heroMeta" class="meta-strip"></div>
+      </div>
+      <div class="hero-side">
+        <div class="state-box">
+          <div class="brand-kicker">Market State</div>
+          <h2 id="marketRegime">加载中</h2>
+          <div id="marketStress" class="stress">--</div>
+          <p id="marketNarrative">正在读取最新市场状态与叙事背离。</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <main>
+        <section id="search" class="panel">
+          <div class="brand-kicker">Search</div>
+          <h2>标的速读</h2>
+          <div class="search-row">
+            <input id="tickerInput" type="text" placeholder="输入代码，比如 NVDA / MSFT / AMD" autocomplete="off" spellcheck="false">
+            <button id="tickerGo">读取快照</button>
+          </div>
+          <p class="helper">输入不带后缀的 ticker。前端优先读 `snapshot`，再补 `analyse` 的深度字段。</p>
+          <div id="xrayMount" class="empty">输入一个 ticker，或者直接点右侧追踪列表。</div>
+        </section>
+      </main>
+
+      <aside>
+        <section class="panel">
+          <div class="brand-kicker">Tracked</div>
+          <h2>今日追踪列表</h2>
+          <div id="trackedGrid" class="tracked-grid"></div>
+        </section>
+
+        <section class="panel" style="margin-top:18px">
+          <div class="brand-kicker">News Pulse</div>
+          <h2>最新新闻</h2>
+          <div id="newsList" class="news-list"></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    function api(path) {
+      if (path.startsWith("feed")) {
+        const query = path.includes("?") ? path.slice(path.indexOf("?")) : "";
+        return fetch(`/.netlify/functions/quant-feed${query}`).then(async (res) => {
+          if (!res.ok) {
+            const text = await res.text();
+            throw new Error(text || `HTTP ${res.status}`);
+          }
+          return res.json();
+        });
+      } else if (path.startsWith("analyse")) {
+        const query = path.includes("?") ? path.slice(path.indexOf("?")) : "";
+        return fetch(`/.netlify/functions/quant-analyse${query}`).then(async (res) => {
+          if (!res.ok) {
+            const text = await res.text();
+            throw new Error(text || `HTTP ${res.status}`);
+          }
+          return res.json();
+        });
+      }
+      throw new Error(`Unsupported API path: ${path}`);
+    }
+
+    function pillClass(status) {
+      return {
+        fresh: "pill pill-fresh",
+        aging: "pill pill-aging",
+        stale: "pill pill-stale",
+        missing: "pill pill-missing",
+        partial: "pill pill-aging"
+      }[status] || "pill";
+    }
+
+    function esc(value) {
+      return String(value || "").replace(/[&<>"]/g, (m) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;"
+      }[m]));
+    }
+
+    function fmtDate(value) {
+      if (!value) return "缺失";
+      try { return new Date(value).toLocaleString("zh-CN"); } catch (_) { return value; }
+    }
+
+    function renderPills(items) {
+      return items.map((item) => `<span class="${pillClass(item.status)}"><strong>${esc(item.label)}</strong>${item.text ? ` ${esc(item.text)}` : ""}</span>`).join("");
+    }
+
+    function renderOverview(data) {
+      const market = data.marketState || {};
+      document.getElementById("marketRegime").textContent = (market.composite && market.composite.regime) || "暂无市场状态";
+      document.getElementById("marketStress").textContent = market.composite && market.composite.stress != null ? market.composite.stress : "--";
+      document.getElementById("marketNarrative").textContent = (market.divergence && market.divergence.label) || "暂时没有叙事背离说明。";
+
+      const heroMeta = [
+        { status: data.freshness.marketState.status, label: "Market", text: data.freshness.marketState.label },
+        { status: data.freshness.news.status, label: "News", text: data.freshness.news.label },
+        { status: data.freshness.cards.status, label: "Cards", text: data.freshness.cards.label }
+      ];
+      document.getElementById("heroMeta").innerHTML = renderPills(heroMeta);
+
+      const tracked = document.getElementById("trackedGrid");
+      tracked.innerHTML = (data.cards || []).map((card) => `
+        <button class="tracked-card" type="button" data-ticker="${esc(card.ticker)}">
+          <div class="tracked-top">
+            <div>
+              <div class="tracked-ticker">${esc(card.ticker)}</div>
+              <div class="tracked-name">${esc(card.name || "")}</div>
+            </div>
+            <span class="${pillClass((card.freshness || {}).status)}">${esc((card.freshness || {}).label || "状态")}</span>
+          </div>
+          <div class="tracked-summary">${esc(card.summary || "暂无摘要")}</div>
+          <div class="news-meta">价格 ${card.price && card.price.changePct != null ? `${card.price.changePct.toFixed(2)}%` : "缺失"} · 热度 ${card.news && card.news.heat && card.news.heat.articleCount != null ? card.news.heat.articleCount : "缺失"}</div>
+        </button>
+      `).join("") || `<div class="empty">还没有可展示的快照。</div>`;
+
+      tracked.querySelectorAll("[data-ticker]").forEach((button) => {
+        button.addEventListener("click", () => loadTicker(button.getAttribute("data-ticker")));
+      });
+
+      const news = document.getElementById("newsList");
+      news.innerHTML = (data.news || []).slice(0, 6).map((item) => `
+        <div class="news-item">
+          <a href="${esc(item.link || "#")}" target="_blank" rel="noopener">${esc(item.title || "未命名新闻")}</a>
+          <span class="news-meta">${esc(item.symbol || "")} · ${fmtDate(item.published_at)}</span>
+        </div>
+      `).join("") || `<div class="empty">新闻数据尚未就绪。</div>`;
+    }
+
+    function renderScores(title, scores) {
+      const entries = Object.entries(scores || {});
+      if (!entries.length) return `<div class="empty">暂无 ${esc(title)} 评分。</div>`;
+      return `
+        <div class="section-title">${esc(title)}</div>
+        <div class="score-grid">
+          ${entries.map(([key, value]) => `
+            <div class="score-row">
+              <div class="k">${esc(key)}</div>
+              <div class="v">${value == null ? "--" : esc(value)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderTicker(data) {
+      const analysis = data.analysis || {};
+      const snapshot = data.snapshot || {};
+      const missing = snapshot.missingSources || data.missingSources || [];
+      const sourceStatus = snapshot.sourceStatus || {};
+      const sourcePills = Object.entries(sourceStatus).map(([key, value]) => ({
+        status: value.status,
+        label: key,
+        text: value.label
+      }));
+
+      const mount = document.getElementById("xrayMount");
+      mount.className = "";
+      mount.innerHTML = `
+        <article class="xray-card">
+          <div class="xray-header">
+            <div class="xray-name">
+              <h2>${esc(analysis.ticker || snapshot.ticker || data.ticker)}</h2>
+              <div class="sub">${esc(analysis.name || snapshot.name || "")}</div>
+            </div>
+            <div class="ratio-box">
+              <div class="num">${analysis.ratio != null ? esc(analysis.ratio) : "--"}<span style="font-size:16px">/7</span></div>
+              <div class="label">PRAAMS 综合速读</div>
+            </div>
+          </div>
+
+          <p class="summary">${esc(snapshot.summary || "这张卡片会把价格、新闻、模型状态和 PRAAMS 摘要收口在一起。")}</p>
+
+          <div class="status-grid">
+            ${renderPills([
+              { status: data.freshness.analysis.status, label: "Analyse", text: data.freshness.analysis.label },
+              { status: (snapshot.freshness || {}).status || "missing", label: "Snapshot", text: (snapshot.freshness || {}).label || "缺失" },
+              ...(snapshot.partialData ? [{ status: "partial", label: "Partial", text: "部分字段缺失" }] : []),
+              ...sourcePills
+            ])}
+          </div>
+
+          ${missing.length ? `<div class="empty" style="margin-top:0;margin-bottom:18px">当前仍缺这些源：${esc(missing.join(" / "))}。前端会照实显示缺失，不做补造。</div>` : ""}
+
+          <div class="section-title">Price And State</div>
+          <div class="stats-grid">
+            <div class="mini-card">
+              <div class="label">最新收盘</div>
+              <div class="value">${snapshot.price && snapshot.price.close != null ? esc(snapshot.price.close) : "--"}</div>
+            </div>
+            <div class="mini-card">
+              <div class="label">日变动</div>
+              <div class="value">${snapshot.price && snapshot.price.changePct != null ? `${snapshot.price.changePct.toFixed(2)}%` : "--"}</div>
+            </div>
+            <div class="mini-card">
+              <div class="label">板块状态</div>
+              <div class="value" style="font-size:20px">${esc(snapshot.marketState && snapshot.marketState.regime || "--")}</div>
+            </div>
+            <div class="mini-card">
+              <div class="label">叙事背离</div>
+              <div class="value" style="font-size:20px">${esc(snapshot.marketState && snapshot.marketState.divergence && snapshot.marketState.divergence.label || "--")}</div>
+            </div>
+          </div>
+
+          ${renderScores("PRAAMS Scores", analysis.scores)}
+
+          <div class="section-title">Readings</div>
+          <div class="score-grid">
+            ${Object.entries(analysis.readings || {}).map(([key, value]) => `
+              <div class="score-row">
+                <div class="k">${esc(key)}</div>
+                <div class="v" style="font-size:18px;line-height:1.45">${esc(value || "缺失")}</div>
+              </div>
+            `).join("") || `<div class="empty">暂无文字解读。</div>`}
+          </div>
+
+          <div class="section-title">Latest News</div>
+          <div class="news-list">
+            ${((snapshot.news && snapshot.news.items) || []).map((item) => `
+              <div class="news-item">
+                <a href="${esc(item.link || "#")}" target="_blank" rel="noopener">${esc(item.title || "未命名新闻")}</a>
+                <span class="news-meta">${esc(item.tone || "缺失")} · ${fmtDate(item.publishedAt)}</span>
+              </div>
+            `).join("") || `<div class="empty">这只票今天还没有同步到新闻项。</div>`}
+          </div>
+
+          <div class="section-title">Source Coverage</div>
+          <div class="source-list">
+            ${Object.entries(sourceStatus).map(([key, value]) => `
+              <div class="source-row">
+                <strong>${esc(key)}</strong>
+                <small>${esc(value.label || "")} · ${fmtDate(value.updatedAt)}</small>
+              </div>
+            `).join("")}
+          </div>
+        </article>
+      `;
+    }
+
+    async function loadTicker(raw) {
+      const ticker = (raw || document.getElementById("tickerInput").value || "").trim().toUpperCase().replace(/\.US$/, "");
+      if (!ticker) return;
+      document.getElementById("tickerInput").value = ticker;
+      const mount = document.getElementById("xrayMount");
+      mount.className = "empty";
+      mount.textContent = `正在读取 ${ticker} 的最新快照...`;
+      try {
+        const data = await api(`analyse?ticker=${encodeURIComponent(ticker)}`);
+        renderTicker(data);
+      } catch (error) {
+        mount.className = "empty";
+        mount.textContent = `没有拿到 ${ticker} 的快照：${error.message}`;
+      }
+    }
+
+    async function boot() {
+      document.getElementById("tickerGo").addEventListener("click", () => loadTicker());
+      document.getElementById("tickerInput").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") loadTicker();
+      });
+      try {
+        const overview = await api("feed?type=overview");
+        renderOverview(overview);
+        if (overview.cards && overview.cards.length) {
+          loadTicker(overview.cards[0].ticker);
+        }
+      } catch (error) {
+        document.getElementById("heroMeta").innerHTML = renderPills([{ status: "stale", label: "Load", text: error.message }]);
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>

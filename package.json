@@ -1,0 +1,19 @@
+{
+  "name": "jackalquant-deploy-tools",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Local tools for exporting/importing article content to Supabase",
+  "type": "commonjs",
+  "scripts": {
+    "export:articles": "node scripts/export-articles.js",
+    "import:articles": "node scripts/import-articles.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.106.0",
+    "marked": "^18.0.4",
+    "node-html-parser": "^6.1.13"
+  },
+  "devDependencies": {
+    "netlify-cli": "^26.0.2"
+  }
+}

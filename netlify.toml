@@ -1,0 +1,40 @@
+[build]
+  publish = "jackalquant-deploy"
+  functions = "netlify/functions"
+
+[dev]
+  publish = "jackalquant-deploy"
+  functions = "netlify/functions"
+  port = 8888
+  framework = "#static"
+
+[[redirects]]
+  from = "/api/raw-content"
+  to = "/.netlify/functions/gateway"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/v2/article/dump"
+  to = "/.netlify/functions/gateway"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/v"
+  to = "/.netlify/functions/view"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/export"
+  to = "/.netlify/functions/api-export"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/articles/:articleId/pdf"
+  to = "/.netlify/functions/api-export?articleId=:articleId"
+  status = 200
+  force = true
+

@@ -1,0 +1,33 @@
+name: quant-monthly-betas
+
+on:
+  schedule:
+    - cron: "0 2 1 * *"
+  workflow_dispatch:
+
+jobs:
+  publish-betas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements-quant.txt
+      - name: Publish monthly factor betas
+        env:
+          EODHD_API_KEY: ${{ secrets.EODHD_API_KEY }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          JACKAL_BETA_WINDOW_YEARS: "2.0"
+        run: python jobs/publish_monthly_betas.py
+      - name: Rebuild ticker snapshots against latest betas
+        env:
+          EODHD_API_KEY: ${{ secrets.EODHD_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          JACKAL_TICKERS: ${{ secrets.JACKAL_TICKERS }}
+          JACKAL_LOOKBACK_DAYS: "120"
+        run: python jobs/publish_daily_quant.py

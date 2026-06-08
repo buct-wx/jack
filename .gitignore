@@ -1,0 +1,22 @@
+# Local Netlify folder
+.netlify
+
+# 本地密钥 / 环境变量（绝不提交、绝不部署）
+.env
+.env.local
+.env.*
+
+# 依赖
+node_modules/
+
+# 本地工作文件 / 备份（不提交、不部署；含付费正文）
+backups/
+article_current.html
+article_updated.html
+_backup-*
+*-backup-*.html
+*-backup-*.txt
+articles-export.json
+
+# 系统
+.DS_Store
