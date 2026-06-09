@@ -39,12 +39,19 @@ SUPABASE_SERVICE_ROLE_KEY
 JACKAL_TICKERS
 ```
 
-4. Apply schema:
+4. Apply SQL in this order:
 
 ```bash
 psql < supabase/schema.sql
 psql < supabase/cron.sql
 ```
+
+Notes:
+
+- `supabase/schema.sql` is now the single bootstrap file for this project.
+- It already includes the old `praams_cache.data -> scores` compatibility migration.
+- You do not need to run a separate ad-hoc migration block anymore.
+- `supabase/cron.sql` stays separate because you must replace `<project>` and `<token>` before running it.
 
 5. Deploy functions:
 

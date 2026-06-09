@@ -25,6 +25,30 @@ def now_iso():
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
+def _as_dict(value):
+    if isinstance(value, dict):
+        return value
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return {}
+        try:
+            parsed = json.loads(text)
+        except Exception:
+            return {}
+        return parsed if isinstance(parsed, dict) else {}
+    return {}
+
+
+def _nested_text(value, *keys):
+    cur = value
+    for key in keys:
+        cur = _as_dict(cur).get(key)
+        if cur is None:
+            return ""
+    return cur if isinstance(cur, str) else ""
+
+
 def env(name, default=None):
     value = os.environ.get(name, default)
     if value in (None, ""):
@@ -118,15 +142,42 @@ def freshness_state(updated_at, warn_hours=24, stale_hours=48):
 
 
 def strip_to_descriptive(ticker, payload):
-    item = (payload or {}).get("item") or {}
-    asset = item.get("asset") or {}
-    analyst_view = item.get("analystView") or {}
-    price_target = analyst_view.get("priceTarget") or {}
+    payload = _as_dict(payload)
+
+    # Some older caches / fallback payloads are already in the descriptive shape.
+    if payload.get("scores") and payload.get("ticker") and "item" not in payload:
+        price_target = _as_dict(payload.get("priceTarget"))
+        return {
+            "ticker": str(payload.get("ticker") or ticker).replace(".US", ""),
+            "name": payload.get("name"),
+            "ratio": payload.get("ratio"),
+            "scores": _as_dict(payload.get("scores")),
+            "priceTarget": {
+                "average": price_target.get("average", price_target.get("avg")),
+                "min": price_target.get("min"),
+                "max": price_target.get("max"),
+                "currency": price_target.get("currency") or payload.get("currency"),
+            },
+            "readings": _as_dict(payload.get("readings")),
+            "company": payload.get("company"),
+            "fetchedAt": payload.get("fetchedAt") or payload.get("asOf") or now_iso(),
+        }
+
+    item = _as_dict(payload.get("item"))
+    asset = _as_dict(item.get("asset"))
+    scores = _as_dict(item.get("scores"))
+    analyst_view = _as_dict(item.get("analystView"))
+    price_target = _as_dict(analyst_view.get("priceTarget"))
+
+    if not scores and not asset and not analyst_view:
+        preview = json.dumps(payload, ensure_ascii=False)[:400]
+        raise ValueError(f"unexpected PRAAMS payload shape for {ticker}: {preview}")
+
     return {
         "ticker": (asset.get("ticker") or ticker).replace(".US", ""),
         "name": asset.get("name"),
         "ratio": asset.get("ratio"),
-        "scores": item.get("scores") or {},
+        "scores": scores,
         "priceTarget": {
             "average": price_target.get("average"),
             "min": price_target.get("min"),
@@ -134,12 +185,14 @@ def strip_to_descriptive(ticker, payload):
             "currency": analyst_view.get("currency"),
         },
         "readings": {
-            "valuation": (((item.get("valuation") or {}).get("descriptionShort") or {}).get("short")) or "",
-            "performance": (((item.get("performance") or {}).get("description") or {}).get("short")) or "",
-            "profitability": (((item.get("profitability") or {}).get("description") or {}).get("short")) or "",
-            "growthMom": (((item.get("growthMomentum") or {}).get("description") or {}).get("short")) or "",
-            "dividends": (((item.get("dividend") or {}).get("description") or {}).get("short")) or "",
-            "analystView": ((analyst_view.get("description") or {}).get("short")) or "",
+            "valuation": _nested_text(item.get("valuation"), "descriptionShort", "short"),
+            "performance": _nested_text(item.get("performance"), "description", "short"),
+            "profitability": _nested_text(item.get("profitability"), "description", "short"),
+            "growthMom": _nested_text(item.get("growthMomentum"), "description", "short"),
+            "dividends": _nested_text(item.get("dividend"), "description", "short"),
+            "analystView": _nested_text(analyst_view.get("description"), "short") or (
+                analyst_view.get("description") if isinstance(analyst_view.get("description"), str) else ""
+            ),
         },
         "fetchedAt": now_iso(),
     }
@@ -150,7 +203,12 @@ def fetch_praams(ticker):
     params = {"api_token": api_key, "fmt": "json"}
     res = requests.get(PRAAMS_URL.format(ticker=ticker), params=params, timeout=60)
     res.raise_for_status()
-    return strip_to_descriptive(ticker, res.json())
+    try:
+        payload = res.json()
+    except Exception as exc:
+        snippet = res.text[:400]
+        raise ValueError(f"invalid PRAAMS JSON for {ticker}: {snippet}") from exc
+    return strip_to_descriptive(ticker, payload)
 
 
 def run_record(sb, model_name, cadence):

@@ -1,3 +1,49 @@
+-- JACKAL Quant bootstrap schema
+-- Run this file first. It is safe to re-run.
+-- It includes:
+-- 1. compatibility migration for older praams_cache(data)
+-- 2. core tables
+-- 3. indexes
+-- 4. RLS + public read policies
+
+begin;
+
+-- ---------------------------------------------------------------------------
+-- Compatibility: older deployments stored PRAAMS payload in praams_cache.data.
+-- New code reads praams_cache.scores, so we backfill it if needed.
+-- ---------------------------------------------------------------------------
+create table if not exists praams_cache (
+  ticker text primary key,
+  scores jsonb,
+  fetched_at timestamptz not null default now()
+);
+
+alter table praams_cache
+add column if not exists scores jsonb;
+
+do $$
+begin
+  if exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'praams_cache'
+      and column_name = 'data'
+  ) then
+    execute '
+      update praams_cache
+      set scores = data
+      where scores is null and data is not null
+    ';
+  end if;
+end $$;
+
+alter table praams_cache
+alter column scores set not null;
+
+-- ---------------------------------------------------------------------------
+-- Core data tables
+-- ---------------------------------------------------------------------------
 create table if not exists calendar_cache (
   type text primary key check (type in ('earnings', 'ipos', 'splits', 'dividends')),
   payload jsonb not null,
@@ -13,8 +59,6 @@ create table if not exists news_daily (
   sentiment jsonb,
   pulled_date date not null default current_date
 );
-create index if not exists idx_news_daily_date on news_daily (pulled_date desc, published_at desc);
-create index if not exists idx_news_daily_symbol on news_daily (symbol, pulled_date desc);
 
 create table if not exists news_hot (
   pulled_date date not null,
@@ -23,13 +67,6 @@ create table if not exists news_hot (
   article_count int not null,
   rank int not null,
   primary key (pulled_date, symbol)
-);
-create index if not exists idx_news_hot_date on news_hot (pulled_date desc, rank asc);
-
-create table if not exists praams_cache (
-  ticker text primary key,
-  scores jsonb not null,
-  fetched_at timestamptz not null default now()
 );
 
 create table if not exists factor_beta_snapshots (
@@ -56,7 +93,6 @@ create table if not exists ticker_card_snapshots (
   partial_data boolean not null default false,
   updated_at timestamptz not null default now()
 );
-create index if not exists idx_ticker_card_snapshots_asof on ticker_card_snapshots (asof desc);
 
 create table if not exists model_runs (
   id bigint generated always as identity primary key,
@@ -67,8 +103,19 @@ create table if not exists model_runs (
   finished_at timestamptz,
   details jsonb not null default '{}'::jsonb
 );
+
+-- ---------------------------------------------------------------------------
+-- Indexes
+-- ---------------------------------------------------------------------------
+create index if not exists idx_news_daily_date on news_daily (pulled_date desc, published_at desc);
+create index if not exists idx_news_daily_symbol on news_daily (symbol, pulled_date desc);
+create index if not exists idx_news_hot_date on news_hot (pulled_date desc, rank asc);
+create index if not exists idx_ticker_card_snapshots_asof on ticker_card_snapshots (asof desc);
 create index if not exists idx_model_runs_name_started on model_runs (model_name, started_at desc);
 
+-- ---------------------------------------------------------------------------
+-- RLS
+-- ---------------------------------------------------------------------------
 alter table calendar_cache enable row level security;
 alter table news_daily enable row level security;
 alter table news_hot enable row level security;
@@ -92,3 +139,5 @@ create policy "public read praams_cache" on praams_cache for select using (true)
 create policy "public read factor_beta_snapshots" on factor_beta_snapshots for select using (true);
 create policy "public read market_state_snapshots" on market_state_snapshots for select using (true);
 create policy "public read ticker_card_snapshots" on ticker_card_snapshots for select using (true);
+
+commit;
