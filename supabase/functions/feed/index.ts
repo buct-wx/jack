@@ -18,7 +18,7 @@ async function analyseTicker(sb: ReturnType<typeof createServiceClient>, rawTick
 
   const descriptive = stripToDescriptive(ticker, await fetchPraamsAnalyse(ticker));
   await sb.from("praams_cache").upsert(
-    { ticker, scores: descriptive, fetched_at: new Date().toISOString() },
+    { ticker, data: descriptive, scores: descriptive, fetched_at: new Date().toISOString() },
     { onConflict: "ticker" },
   );
   return { payload: descriptive, fetchedAt: descriptive.fetchedAt };

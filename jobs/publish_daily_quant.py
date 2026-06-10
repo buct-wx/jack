@@ -448,6 +448,7 @@ def main():
                 praams_map[ticker] = data
                 praams_rows.append({
                     "ticker": ticker,
+                    "data": data,
                     "scores": data,
                     "fetched_at": data["fetchedAt"],
                 })

@@ -19,7 +19,7 @@ function missingEnv() {
 }
 
 function stripSuffix(symbol) {
-  return String(symbol || "").trim().toUpperCase().replace(/\.[A-Z]+$/i, "");
+  return String(symbol || "").trim().toUpperCase().replace(/\s+/g, "").replace(/\.[A-Z]+$/i, "");
 }
 
 function freshnessState(updatedAt, warnHours = 24, staleHours = 48) {
@@ -51,7 +51,9 @@ async function supabase(path, init = {}) {
     throw new Error(`Supabase ${res.status}: ${await res.text()}`);
   }
   if (res.status === 204) return null;
-  return await res.json();
+  const text = await res.text();
+  if (!text.trim()) return null;
+  return JSON.parse(text);
 }
 
 async function fetchPraamsAnalyse(ticker) {
@@ -67,16 +69,70 @@ async function fetchPraamsAnalyse(ticker) {
   return await res.json();
 }
 
+function asRecord(value) {
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    return value;
+  }
+  if (typeof value === "string") {
+    const text = value.trim();
+    if (!text) return {};
+    try {
+      const parsed = JSON.parse(text);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+  return {};
+}
+
+function nestedText(value, ...keys) {
+  let current = value;
+  for (const key of keys) {
+    current = asRecord(current)[key];
+    if (current == null) return "";
+  }
+  return typeof current === "string" ? current : "";
+}
+
 function stripToDescriptive(ticker, payload) {
-  const item = payload?.item || {};
-  const asset = item.asset || {};
-  const analystView = item.analystView || {};
-  const priceTarget = analystView.priceTarget || {};
+  const root = asRecord(payload);
+
+  if (root.scores && root.ticker && !root.item) {
+    const priceTarget = asRecord(root.priceTarget);
+    return {
+      ticker: stripSuffix(root.ticker || ticker),
+      name: typeof root.name === "string" ? root.name : null,
+      ratio: typeof root.ratio === "number" ? root.ratio : null,
+      scores: asRecord(root.scores),
+      priceTarget: {
+        average: typeof priceTarget.average === "number"
+          ? priceTarget.average
+          : typeof priceTarget.avg === "number"
+          ? priceTarget.avg
+          : null,
+        min: typeof priceTarget.min === "number" ? priceTarget.min : null,
+        max: typeof priceTarget.max === "number" ? priceTarget.max : null,
+        currency: typeof priceTarget.currency === "string" ? priceTarget.currency : null,
+      },
+      readings: asRecord(root.readings),
+      fetchedAt: typeof root.fetchedAt === "string"
+        ? root.fetchedAt
+        : typeof root.asOf === "string"
+        ? root.asOf
+        : new Date().toISOString(),
+    };
+  }
+
+  const item = asRecord(root.item);
+  const asset = asRecord(item.asset);
+  const analystView = asRecord(item.analystView);
+  const priceTarget = asRecord(analystView.priceTarget);
   return {
     ticker: stripSuffix(asset.ticker || ticker),
     name: asset.name || null,
     ratio: typeof asset.ratio === "number" ? asset.ratio : null,
-    scores: item.scores || {},
+    scores: asRecord(item.scores),
     priceTarget: {
       average: typeof priceTarget.average === "number" ? priceTarget.average : null,
       min: typeof priceTarget.min === "number" ? priceTarget.min : null,
@@ -84,12 +140,13 @@ function stripToDescriptive(ticker, payload) {
       currency: analystView.currency || null,
     },
     readings: {
-      valuation: item.valuation?.descriptionShort?.short || "",
-      performance: item.performance?.description?.short || "",
-      profitability: item.profitability?.description?.short || "",
-      growthMom: item.growthMomentum?.description?.short || "",
-      dividends: item.dividend?.description?.short || "",
-      analystView: analystView.description?.short || "",
+      valuation: nestedText(item.valuation, "descriptionShort", "short"),
+      performance: nestedText(item.performance, "description", "short"),
+      profitability: nestedText(item.profitability, "description", "short"),
+      growthMom: nestedText(item.growthMomentum, "description", "short"),
+      dividends: nestedText(item.dividend, "description", "short"),
+      analystView: nestedText(analystView.description, "short")
+        || (typeof analystView.description === "string" ? analystView.description : ""),
     },
     fetchedAt: new Date().toISOString(),
   };
@@ -106,6 +163,7 @@ async function upsertAnalysis(ticker, descriptive) {
     headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
     body: JSON.stringify([{
       ticker,
+      data: descriptive,
       scores: descriptive,
       fetched_at: descriptive.fetchedAt,
     }]),

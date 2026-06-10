@@ -12,17 +12,28 @@ async function getLatestMarketState() {
 }
 
 async function getNewsFeed() {
-  const today = new Date().toISOString().slice(0, 10);
-  const [hot, news, latest] = await Promise.all([
-    supabase(`news_hot?select=rank,symbol,article_count,pulled_date&pulled_date=eq.${today}&order=rank.asc`),
-    supabase(`news_daily?select=symbol,published_at,title,link,sentiment,pulled_date&pulled_date=eq.${today}&order=published_at.desc&limit=40`),
+  const [latestNews, latestHot] = await Promise.all([
     supabase("news_daily?select=pulled_date,published_at&order=published_at.desc&limit=1"),
+    supabase("news_hot?select=pulled_date&order=pulled_date.desc&limit=1"),
   ]);
-  const latestRow = latest?.[0] || null;
+  const latestNewsRow = latestNews?.[0] || null;
+  const latestHotRow = latestHot?.[0] || null;
+  const latestDate = latestNewsRow?.pulled_date || latestHotRow?.pulled_date || null;
+  if (!latestDate) {
+    return {
+      hot: [],
+      news: [],
+      freshness: freshnessState(null, 12, 30),
+    };
+  }
+  const [hot, news] = await Promise.all([
+    supabase(`news_hot?select=rank,symbol,article_count,pulled_date&pulled_date=eq.${latestDate}&order=rank.asc`),
+    supabase(`news_daily?select=symbol,published_at,title,link,sentiment,pulled_date&pulled_date=eq.${latestDate}&order=published_at.desc&limit=40`),
+  ]);
   return {
     hot: hot || [],
     news: news || [],
-    freshness: freshnessState(latestRow?.published_at || latestRow?.pulled_date || null, 12, 30),
+    freshness: freshnessState(latestNewsRow?.published_at || latestNewsRow?.pulled_date || latestHotRow?.pulled_date || null, 12, 30),
   };
 }
 

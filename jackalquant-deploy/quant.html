@@ -112,6 +112,48 @@
       margin-top:18px;padding:28px;border:1px dashed var(--line);border-radius:18px;background:rgba(255,255,255,.42);
       color:var(--muted);line-height:1.8
     }
+    .jkx{
+      margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:24px;
+      padding:28px 24px;box-shadow:var(--shadow)
+    }
+    .jkx-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:14px}
+    .jkx-name h2{font-family:"Fraunces",serif;font-size:30px;line-height:1.08;margin:0}
+    .jkx-name .sub{font-size:14px;color:var(--muted);margin-top:4px}
+    .jkx-ratio{text-align:right}
+    .jkx-ratio .num{font-family:"Fraunces",serif;font-size:34px;line-height:1;color:var(--accent)}
+    .jkx-ratio .num small{font-size:17px;color:var(--muted)}
+    .jkx-ratio .lbl{font-size:12px;line-height:1.55;color:var(--muted);max-width:180px}
+    .jkx-lead{
+      margin:20px 0 12px;padding-left:16px;border-left:3px solid var(--accent);
+      font-size:17px;line-height:1.85;color:var(--ink)
+    }
+    .jkx-kicker{
+      font:600 13px/1 "Fraunces",serif;letter-spacing:.14em;text-transform:uppercase;margin:28px 0 4px;display:flex;gap:10px;align-items:center
+    }
+    .jkx-kicker.ret{color:var(--green)}
+    .jkx-kicker.risk{color:var(--accent)}
+    .jkx-kicker .tag{font:400 11px/1.4 "IBM Plex Sans SC",sans-serif;letter-spacing:0;text-transform:none;color:var(--muted)}
+    .jkx-sub{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 12px}
+    .jkx-row{display:grid;grid-template-columns:120px 1fr auto;gap:13px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2)}
+    .jkx-row:last-child{border-bottom:0}
+    .jkx-fname{font-size:14px;font-weight:500;color:var(--ink)}
+    .jkx-fname .note{display:block;font-size:11px;line-height:1.3;color:var(--muted);font-weight:400;margin-top:2px}
+    .jkx-track{height:8px;background:#ece4d6;border-radius:999px;overflow:hidden}
+    .jkx-fill{height:100%;border-radius:999px}
+    .jkx-meta{display:flex;align-items:center;gap:10px;justify-content:flex-end;min-width:128px}
+    .jkx-score{font-family:"Fraunces",serif;font-size:18px;font-weight:600;width:38px;text-align:right}
+    .jkx-score small{font-size:11px;color:var(--muted);font-weight:400}
+    .jkx-read{font-size:12px;line-height:1.3;width:78px;text-align:right}
+    .jkx-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+    .jkx-chip{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+    .jkx-chip b{font-weight:600}
+    .jkx-pt{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+    .jkx-pt .ptnum{font-family:"Fraunces",serif;font-size:15px}
+    .jkx-pt .ptbig{font-size:24px;font-weight:600;color:var(--ink)}
+    .jkx-pt .ptrange{color:var(--muted);font-size:14px}
+    .jkx-pt .ptcap{font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px}
+    .jkx-foot{margin-top:24px;border-top:1px solid var(--line);padding-top:13px;font-size:11.5px;line-height:1.7;color:var(--muted)}
+    .jkx-stamp{display:inline-block;font-family:"Fraunces",serif;font-size:11px;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:3px 9px;margin-right:6px}
     @media (max-width: 980px){
       .hero,.layout{grid-template-columns:1fr}
       .hero-main h1{font-size:42px}
@@ -120,6 +162,9 @@
       .shell{padding:20px 14px 56px}
       .search-row{flex-direction:column}
       .tracked-grid,.score-grid,.stats-grid{grid-template-columns:1fr}
+      .jkx-row{grid-template-columns:86px 1fr}
+      .jkx-meta{grid-column:2;justify-content:flex-start;min-width:0}
+      .jkx-read{text-align:left}
       .xray-header{align-items:flex-start}
       .ratio-box{text-align:left}
       .brand-title{font-size:28px}
@@ -176,12 +221,6 @@
           <div class="brand-kicker">Tracked</div>
           <h2>今日追踪列表</h2>
           <div id="trackedGrid" class="tracked-grid"></div>
-        </section>
-
-        <section class="panel" style="margin-top:18px">
-          <div class="brand-kicker">News Pulse</div>
-          <h2>最新新闻</h2>
-          <div id="newsList" class="news-list"></div>
         </section>
       </aside>
     </div>
@@ -270,14 +309,6 @@
       tracked.querySelectorAll("[data-ticker]").forEach((button) => {
         button.addEventListener("click", () => loadTicker(button.getAttribute("data-ticker")));
       });
-
-      const news = document.getElementById("newsList");
-      news.innerHTML = (data.news || []).slice(0, 6).map((item) => `
-        <div class="news-item">
-          <a href="${esc(item.link || "#")}" target="_blank" rel="noopener">${esc(item.title || "未命名新闻")}</a>
-          <span class="news-meta">${esc(item.symbol || "")} · ${fmtDate(item.published_at)}</span>
-        </div>
-      `).join("") || `<div class="empty">新闻数据尚未就绪。</div>`;
     }
 
     function renderScores(title, scores) {
@@ -296,102 +327,177 @@
       `;
     }
 
+    const XRAY_UI = { returnGoodMin: 5, riskGoodMax: 3, neutral: 4 };
+    const RETURN_FACTORS = [
+      { k: "profitability", name: "盈利能力" },
+      { k: "growthMom", name: "成长动能" },
+      { k: "analystView", name: "分析师看法" },
+      { k: "performance", name: "近期表现" },
+      { k: "valuation", name: "估值（越高=越便宜）" },
+      { k: "dividends", name: "分红" }
+    ];
+    const RISK_FACTORS = [
+      { k: "volatility", name: "波动风险" },
+      { k: "stressTest", name: "压力情景风险", note: "越高=越扛不住极端行情" },
+      { k: "liquidity", name: "流动性风险", note: "越高=越不好卖" },
+      { k: "solvency", name: "违约/信用风险", note: "字段名叫 solvency，但高=风险高，别看反" },
+      { k: "countryRisk", name: "国家/制度风险" },
+      { k: "other", name: "其他风险" }
+    ];
+
+    function numOrNull(value) {
+      return typeof value === "number" && Number.isFinite(value) ? value : null;
+    }
+
+    function retColor(v) {
+      return v >= XRAY_UI.returnGoodMin ? "var(--green)" : v === XRAY_UI.neutral ? "var(--muted)" : "var(--amber)";
+    }
+
+    function riskColor(v) {
+      return v <= XRAY_UI.riskGoodMax ? "var(--green)" : v === XRAY_UI.neutral ? "var(--muted)" : "var(--accent)";
+    }
+
+    function retWord(v) {
+      return v >= 6 ? "强" : v === 5 ? "还行" : v === 4 ? "中性" : v === 3 ? "偏弱" : "弱";
+    }
+
+    function riskWord(v) {
+      return v <= 2 ? "低" : v === 3 ? "偏低" : v === 4 ? "中性" : v === 5 ? "偏高" : "高";
+    }
+
+    function ratioLabel(v) {
+      if (v >= 6) return "回报潜力高、总体风险偏低";
+      if (v >= 5) return "回报偏高、风险中等";
+      if (v === 4) return "回报与风险大致均衡";
+      if (v >= 3) return "回报一般、风险偏高";
+      return "回报弱、风险高";
+    }
+
+    function zhReading(value, fallback = "") {
+      const raw = String(value || "").trim();
+      if (!raw) return fallback;
+      const map = {
+        "Very strong": "非常强",
+        "Strong": "强",
+        "Excellent": "极佳",
+        "Favourable": "偏正面",
+        "Somewhat favourable": "偏正面",
+        "Neutral": "中性",
+        "Mixed": "喜忧参半",
+        "Overvalued": "略微高估",
+        "Greatly overvalued": "明显高估",
+        "Reasonable": "还行",
+        "Very low or none": "微薄",
+        "Low": "低",
+        "Somewhat high": "偏高"
+      };
+      return map[raw] || raw;
+    }
+
+    function factorRow(factor, value, isRisk, readings) {
+      const color = isRisk ? riskColor(value) : retColor(value);
+      const read = readings && readings[factor.k]
+        ? zhReading(readings[factor.k], isRisk ? riskWord(value) : retWord(value))
+        : (isRisk ? riskWord(value) : retWord(value));
+      return `
+        <div class="jkx-row">
+          <div class="jkx-fname">${esc(factor.name)}${factor.note ? `<span class="note">${esc(factor.note)}</span>` : ""}</div>
+          <div class="jkx-track"><div class="jkx-fill" style="width:${(value / 7) * 100}%;background:${color}"></div></div>
+          <div class="jkx-meta">
+            <span class="jkx-score" style="color:${color}">${esc(value)}<small>/7</small></span>
+            <span class="jkx-read" style="color:${color}">${esc(read)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildLead(analysis) {
+      const scores = analysis.scores || {};
+      const strengths = [];
+      if (numOrNull(scores.profitability) >= 6) strengths.push(`盈利 ${scores.profitability}/7`);
+      if (numOrNull(scores.growthMom) >= 6) strengths.push(`成长 ${scores.growthMom}/7`);
+      if (numOrNull(scores.analystView) >= 5) strengths.push("分析师偏正面");
+      const warns = [];
+      if (numOrNull(scores.valuation) != null && scores.valuation <= 3) warns.push(`估值不便宜（${scores.valuation}/7，偏贵）`);
+      if (numOrNull(scores.performance) === 4) warns.push("近期表现喜忧参半");
+      if (numOrNull(scores.volatility) >= 5) warns.push("波动不小");
+      const lowRisk = ["solvency", "countryRisk", "liquidity", "other"].filter((key) => numOrNull(scores[key]) != null && scores[key] <= 2);
+      const lowRiskText = lowRisk.length >= 3 ? "信用、国家、流动性这些风险都低" : "几项主要风险整体可控";
+      const name = analysis.name || analysis.ticker || "这只票";
+      let text = `<b>${esc(name)}</b>：`;
+      text += strengths.length ? `赚钱和成长这块基本拉满（${esc(strengths.join("、"))}）。` : "基本面暂时没有特别突出的强项。";
+      if (warns.length) text += `但得泼盆冷水——${esc(warns.join("、"))}。`;
+      text += `风险这边，${esc(lowRiskText)}。`;
+      text += numOrNull(scores.valuation) != null && scores.valuation <= 3
+        ? "一句话：好公司，但你买的是「好公司 + 不便宜的价格」，安全边际不高。"
+        : "一句话：质地和价格暂时没明显打架。";
+      return text;
+    }
+
     function renderTicker(data) {
       const analysis = data.analysis || {};
       const snapshot = data.snapshot || {};
-      const missing = snapshot.missingSources || data.missingSources || [];
-      const sourceStatus = snapshot.sourceStatus || {};
-      const sourcePills = Object.entries(sourceStatus).map(([key, value]) => ({
-        status: value.status,
-        label: key,
-        text: value.label
-      }));
-
+      const scores = analysis.scores || {};
+      const readings = analysis.readings || {};
+      const priceTarget = analysis.priceTarget || {};
+      const retRows = RETURN_FACTORS
+        .filter((factor) => numOrNull(scores[factor.k]) != null)
+        .sort((a, b) => scores[b.k] - scores[a.k])
+        .map((factor) => factorRow(factor, scores[factor.k], false, readings))
+        .join("");
+      const riskRows = RISK_FACTORS
+        .filter((factor) => numOrNull(scores[factor.k]) != null)
+        .sort((a, b) => scores[b.k] - scores[a.k])
+        .map((factor) => factorRow(factor, scores[factor.k], true, readings))
+        .join("");
+      const chips = [
+        ["估值", readings.valuation],
+        ["近期表现", readings.performance],
+        ["盈利", readings.profitability],
+        ["成长", readings.growthMom],
+        ["分红", readings.dividends]
+      ].filter(([, value]) => value).map(([label, value]) => `<span class="jkx-chip"><b>${esc(label)}</b> ${esc(zhReading(value))}</span>`).join("");
+      const priceAverage = numOrNull(priceTarget.average) != null ? priceTarget.average : numOrNull(priceTarget.avg);
       const mount = document.getElementById("xrayMount");
       mount.className = "";
       mount.innerHTML = `
-        <article class="xray-card">
-          <div class="xray-header">
-            <div class="xray-name">
+        <section class="jkx">
+          <div class="jkx-head">
+            <div class="jkx-name">
               <h2>${esc(analysis.ticker || snapshot.ticker || data.ticker)}</h2>
               <div class="sub">${esc(analysis.name || snapshot.name || "")}</div>
             </div>
-            <div class="ratio-box">
-              <div class="num">${analysis.ratio != null ? esc(analysis.ratio) : "--"}<span style="font-size:16px">/7</span></div>
-              <div class="label">PRAAMS 综合速读</div>
+            <div class="jkx-ratio">
+              <div class="num">${analysis.ratio != null ? esc(analysis.ratio) : "--"}<small>/7</small></div>
+              <div class="lbl">综合评分：${esc(analysis.ratio != null ? ratioLabel(analysis.ratio) : "缺少 PRAAMS 综合分")}</div>
             </div>
           </div>
 
-          <p class="summary">${esc(snapshot.summary || "这张卡片会把价格、新闻、模型状态和 PRAAMS 摘要收口在一起。")}</p>
+          <p class="jkx-lead">${buildLead(analysis)}</p>
 
-          <div class="status-grid">
-            ${renderPills([
-              { status: data.freshness.analysis.status, label: "Analyse", text: data.freshness.analysis.label },
-              { status: (snapshot.freshness || {}).status || "missing", label: "Snapshot", text: (snapshot.freshness || {}).label || "缺失" },
-              ...(snapshot.partialData ? [{ status: "partial", label: "Partial", text: "部分字段缺失" }] : []),
-              ...sourcePills
-            ])}
-          </div>
+          <div class="jkx-kicker ret">回报面 <span class="tag">分越高越好（5–7 强 · 4 中性 · 1–3 弱）</span></div>
+          <p class="jkx-sub">这只票“值不值得拿”的几个维度。绿的是加分项，黄的是要留神的地方。</p>
+          ${retRows || `<div class="empty">暂无回报面评分。</div>`}
 
-          ${missing.length ? `<div class="empty" style="margin-top:0;margin-bottom:18px">当前仍缺这些源：${esc(missing.join(" / "))}。前端会照实显示缺失，不做补造。</div>` : ""}
+          <div class="jkx-kicker risk">风险面 <span class="tag">分越高越危险（1–3 低 · 4 中性 · 5–7 高）</span></div>
+          <p class="jkx-sub">注意：这一栏反着看，分数越低越好。红的是真要小心的风险。</p>
+          ${riskRows || `<div class="empty">暂无风险面评分。</div>`}
 
-          <div class="section-title">Price And State</div>
-          <div class="stats-grid">
-            <div class="mini-card">
-              <div class="label">最新收盘</div>
-              <div class="value">${snapshot.price && snapshot.price.close != null ? esc(snapshot.price.close) : "--"}</div>
+          ${chips ? `<div class="jkx-chips">${chips}</div>` : ""}
+
+          ${priceAverage != null ? `
+            <div class="jkx-kicker">目标价 <span class="tag">结构化数据 · 非建议</span></div>
+            <div class="jkx-pt">
+              <div class="ptnum">分析师平均目标价 <span class="ptbig">$${esc(priceAverage)}</span> <span class="ptrange">区间 $${esc(priceTarget.min != null ? priceTarget.min : "--")}–$${esc(priceTarget.max != null ? priceTarget.max : "--")}</span></div>
+              <div class="ptcap">这是市场上分析师给的数字，不是这工具在建议你买。目标价只当参考，真正影响赚亏的还是你的买入价和拿得住拿不住。</div>
             </div>
-            <div class="mini-card">
-              <div class="label">日变动</div>
-              <div class="value">${snapshot.price && snapshot.price.changePct != null ? `${snapshot.price.changePct.toFixed(2)}%` : "--"}</div>
-            </div>
-            <div class="mini-card">
-              <div class="label">板块状态</div>
-              <div class="value" style="font-size:20px">${esc(snapshot.marketState && snapshot.marketState.regime || "--")}</div>
-            </div>
-            <div class="mini-card">
-              <div class="label">叙事背离</div>
-              <div class="value" style="font-size:20px">${esc(snapshot.marketState && snapshot.marketState.divergence && snapshot.marketState.divergence.label || "--")}</div>
-            </div>
-          </div>
-
-          ${renderScores("PRAAMS Scores", analysis.scores)}
-
-          <div class="section-title">Readings</div>
-          <div class="score-grid">
-            ${Object.entries(analysis.readings || {}).map(([key, value]) => `
-              <div class="score-row">
-                <div class="k">${esc(key)}</div>
-                <div class="v" style="font-size:18px;line-height:1.45">${esc(value || "缺失")}</div>
-              </div>
-            `).join("") || `<div class="empty">暂无文字解读。</div>`}
-          </div>
-
-          <div class="section-title">Latest News</div>
-          <div class="news-list">
-            ${((snapshot.news && snapshot.news.items) || []).map((item) => `
-              <div class="news-item">
-                <a href="${esc(item.link || "#")}" target="_blank" rel="noopener">${esc(item.title || "未命名新闻")}</a>
-                <span class="news-meta">${esc(item.tone || "缺失")} · ${fmtDate(item.publishedAt)}</span>
-              </div>
-            `).join("") || `<div class="empty">这只票今天还没有同步到新闻项。</div>`}
-          </div>
-
-          <div class="section-title">Source Coverage</div>
-          <div class="source-list">
-            ${Object.entries(sourceStatus).map(([key, value]) => `
-              <div class="source-row">
-                <strong>${esc(key)}</strong>
-                <small>${esc(value.label || "")} · ${fmtDate(value.updatedAt)}</small>
-              </div>
-            `).join("")}
-          </div>
-        </article>
+          ` : ""}
+        </section>
       `;
     }
 
     async function loadTicker(raw) {
-      const ticker = (raw || document.getElementById("tickerInput").value || "").trim().toUpperCase().replace(/\.US$/, "");
+      const ticker = (raw || document.getElementById("tickerInput").value || "").trim().toUpperCase().replace(/\s+/g, "").replace(/\.US$/, "");
       if (!ticker) return;
       document.getElementById("tickerInput").value = ticker;
       const mount = document.getElementById("xrayMount");

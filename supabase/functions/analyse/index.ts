@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
   if (!payload || !fetchedAt || Date.now() - new Date(fetchedAt).getTime() >= MAX_AGE_MS) {
     const descriptive = stripToDescriptive(ticker, await fetchPraamsAnalyse(ticker));
     await sb.from("praams_cache").upsert(
-      { ticker, scores: descriptive, fetched_at: new Date().toISOString() },
+      { ticker, data: descriptive, scores: descriptive, fetched_at: new Date().toISOString() },
       { onConflict: "ticker" },
     );
     payload = descriptive;

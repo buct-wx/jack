@@ -3,7 +3,7 @@ select cron.schedule(
   '0 22 * * *',
   $$
   select net.http_post(
-    url     := 'https://<project>.functions.supabase.co/pull-calendar',
+    url     := 'https://gfzmantkhzxhazrwrwyw.functions.supabase.co/pull-calendar',
     headers := jsonb_build_object(
       'Content-Type','application/json'
     ),
@@ -17,7 +17,7 @@ select cron.schedule(
   '0 22 * * *',
   $$
   select net.http_post(
-    url     := 'https://<project>.functions.supabase.co/pull-news',
+    url     := 'https://gfzmantkhzxhazrwrwyw.functions.supabase.co/pull-news',
     headers := jsonb_build_object(
       'Content-Type','application/json'
     ),
@@ -34,7 +34,5 @@ select cron.schedule(
 --   quant-monthly-betas.yml  -> regress.py + factor_beta_snapshots + snapshot rebuild
 
 -- Before running:
--- 1. Replace <project> with your Supabase project ref, for example:
---    gfzmantkhzxhazrwrwyw
--- 2. Functions are expected to be deployed with --no-verify-jwt,
+-- 1. Functions are expected to be deployed with --no-verify-jwt,
 --    so no Authorization header is required here.
